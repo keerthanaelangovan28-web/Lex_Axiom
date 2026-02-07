@@ -20,6 +20,7 @@ import {
   runLayer5,
   generateSentenceAnnotations,
 } from "@/lib/verification-engine"
+import { ModeratorSynthesis } from "./moderator-synthesis"
 import type { VerificationResult, LayerStatus, SentenceAnnotation } from "@/lib/types"
 
 const INITIAL_RESULT: VerificationResult = {
@@ -121,6 +122,9 @@ export function LexcryptumDashboard() {
                   coverage={result.layer5?.coverageGuarantee}
                 />
               )}
+
+              {/* Moderator Synthesis */}
+              {result.layer3 && <ModeratorSynthesis result={result.layer3} />}
 
               {/* Layer Results */}
               {result.layer1 && <Layer1Panel result={result.layer1} />}

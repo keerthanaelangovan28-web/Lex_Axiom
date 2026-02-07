@@ -16,13 +16,12 @@ export function Layer3Panel({ result }: Layer3PanelProps) {
       <div className="mb-4 flex items-center gap-2">
         <Users className="h-4 w-4 text-warning" />
         <h3 className="text-sm font-semibold text-foreground">Layer 3: Multi-Agent Debate</h3>
-        <span className={`ml-auto rounded-full px-2 py-0.5 text-[10px] font-bold ${
-          result.finalVerdict === "VERIFIED"
+        <span className={`ml-auto rounded-full px-2 py-0.5 text-[10px] font-bold ${result.finalVerdict === "VERIFIED"
             ? "bg-success/10 text-success"
             : result.finalVerdict === "UNCERTAIN"
-            ? "bg-warning/10 text-warning"
-            : "bg-destructive/10 text-destructive"
-        }`}>
+              ? "bg-warning/10 text-warning"
+              : "bg-destructive/10 text-destructive"
+          }`}>
           CFI: {result.cfiScore.toFixed(3)}
         </span>
       </div>
@@ -68,17 +67,6 @@ export function Layer3Panel({ result }: Layer3PanelProps) {
           </div>
         ))}
 
-        {/* Moderator Summary */}
-        <div className={`rounded-lg border p-3 ${
-          result.finalVerdict === "VERIFIED"
-            ? "border-success/20 bg-success/5"
-            : result.finalVerdict === "UNCERTAIN"
-            ? "border-warning/20 bg-warning/5"
-            : "border-destructive/20 bg-destructive/5"
-        }`}>
-          <p className="mb-1 text-[10px] font-bold text-foreground">Moderator Synthesis</p>
-          <p className="text-[10px] leading-relaxed text-foreground">{result.moderatorSummary}</p>
-        </div>
       </div>
     </div>
   )
