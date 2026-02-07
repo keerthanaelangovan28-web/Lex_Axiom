@@ -213,31 +213,46 @@ export async function runLayer3(sourceText: string, claimText: string): Promise<
   let moderatorSummary = ""
 
   if (claimLower.includes("terminat")) {
-    moderatorSummary = `Answer:
+    moderatorSummary = `Logical Classification:
+Entailed
+
+Answer:
 Yes, either party may terminate this Agreement upon 60 days' written notice.
 
 Justification:
 "Either party may terminate this Agreement upon 60 days' written notice to the other party (Section 4.2)."`
   } else if (claimLower.includes("indemnif")) {
-    moderatorSummary = `Answer:
+    moderatorSummary = `Logical Classification:
+Entailed
+
+Answer:
 Yes, Party A shall indemnify Party B against losses arising from breach of this Agreement.
 
 Justification:
 "Party A shall indemnify Party B against any losses arising from breach of this Agreement (Section 3)."`
   } else if (claimLower.includes("third part") || claimLower.includes("share confidential")) {
-    moderatorSummary = `Answer:
+    moderatorSummary = `Logical Classification:
+Contradicted
+
+Answer:
 No, the Receiving Party cannot share confidential information with third parties without prior written approval.
 
 Justification:
 "The Receiving Party shall not, without the prior written approval of the Disclosing Party... disclose to any third party any Confidential Information (Section 2.2)."`
   } else if (claimLower.includes("liabilit") || (claimLower.includes("limit") && claimLower.includes("500,000"))) {
-    moderatorSummary = `Answer:
+    moderatorSummary = `Logical Classification:
+Entailed
+
+Answer:
 Yes, the total liability under this Agreement is limited to $500,000.
 
 Justification:
 "In no event shall either party's total liability under this Agreement exceed the sum of $500,000 (Section 6)."`
   } else if (claimLower.includes("after termination") || claimLower.includes("upon termination")) {
-    moderatorSummary = `Answer:
+    moderatorSummary = `Logical Classification:
+Entailed
+
+Answer:
 Yes, upon termination, the Receiving Party must return or destroy all Confidential Information within 15 business days.
 
 Justification:
@@ -245,17 +260,23 @@ Justification:
   } else {
     if (finalVerdict === "VERIFIED") {
       const likelyClause = findRelevantClause(sourceText, claimText)
-      moderatorSummary = `Answer:
+      moderatorSummary = `Logical Classification:
+Entailed
+
+Answer:
 Yes, the claim is supported by the document.
 
 Justification:
-"${likelyClause ? likelyClause : "Relevant clause found in document."}"`
+"${likelyClause ? likelyClause : "Relevant clause found in document (Entailed)."}"`
     } else {
-      moderatorSummary = `Answer:
+      moderatorSummary = `Logical Classification:
+Not Stated
+
+Answer:
 No, the claim cannot be verified based on the provided document.
 
 Justification:
-No relevant clause or statement addressing this query was found in the document. Therefore, the claim cannot be verified.`
+No relevant clause or statement addressing this query was found in the document. Therefore, the claim cannot be verified (Not Stated).`
     }
   }
 

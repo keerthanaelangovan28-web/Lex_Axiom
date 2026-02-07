@@ -17,24 +17,37 @@ export function InputSection({ onVerify, isProcessing }: InputSectionProps) {
   const [showSample, setShowSample] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
+  const [fileNames, setFileNames] = useState<string[]>([])
+
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    if (!file) return
+    const files = e.target.files
+    if (!files || files.length === 0) return
 
     try {
-      let text = ""
-      if (file.type === "application/pdf") {
-        text = await extractTextFromPDF(file)
-      } else if (file.type === "text/plain") {
-        text = await file.text()
-      } else {
-        alert("Please upload a .txt or .pdf file")
-        return
+      const newFileNames: string[] = []
+      let combinedText = sourceText ? sourceText + "\n\n" : ""
+
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i]
+        newFileNames.push(file.name)
+
+        let text = ""
+        if (file.type === "application/pdf") {
+          text = await extractTextFromPDF(file)
+        } else if (file.type === "text/plain") {
+          text = await file.text()
+        } else {
+          continue
+        }
+
+        combinedText += `--- Document: ${file.name} ---\n${text}\n\n`
       }
-      setSourceText(text)
+
+      setSourceText(combinedText)
+      setFileNames((prev) => [...prev, ...newFileNames])
     } catch (error) {
       console.error("File upload error:", error)
-      alert("Failed to read file")
+      alert("Failed to read file(s)")
     }
   }
 
@@ -63,6 +76,7 @@ export function InputSection({ onVerify, isProcessing }: InputSectionProps) {
             ref={fileInputRef}
             className="hidden"
             accept=".txt,.pdf"
+            multiple
             onChange={handleFileUpload}
           />
           <Button
@@ -72,7 +86,7 @@ export function InputSection({ onVerify, isProcessing }: InputSectionProps) {
             className="gap-2 text-xs bg-transparent"
           >
             <Upload className="h-3.5 w-3.5" />
-            Upload PDF/TXT
+            Upload Files
           </Button>
           <Button
             variant="outline"
@@ -138,6 +152,19 @@ export function InputSection({ onVerify, isProcessing }: InputSectionProps) {
             </div>
           )}
         </div>
+
+        {fileNames.length > 0 && (
+          <div className="rounded-lg border border-border bg-secondary p-2">
+            <p className="mb-1.5 text-xs font-medium text-muted-foreground">Uploaded Documents:</p>
+            <div className="flex flex-wrap gap-2">
+              {fileNames.map((name, i) => (
+                <span key={i} className="rounded bg-background px-2 py-1 text-[10px] text-foreground border border-border">
+                  {name}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       <Button
